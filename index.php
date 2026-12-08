@@ -213,6 +213,13 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
   .plan.full .ribbon{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--navy);font-family:Montserrat,sans-serif;font-weight:900;font-size:11px;padding:6px 16px;border-radius:999px;white-space:nowrap;text-transform:uppercase}
   .plan.full .val{color:var(--green-dark);font-size:46px}
   .plan.full .kit{margin:6px auto 14px;width:100%;max-width:300px}
+  .upsell{display:block;background:#000;border-radius:8px;padding:14px 12px;margin-top:20px;text-align:center;text-decoration:none;font-family:Montserrat,sans-serif}
+  .upsell strong{display:block;color:#ff2e2e;font-weight:900;font-size:14px;text-transform:uppercase}
+  .upsell span{display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-weight:800;font-size:13px;margin-top:8px;line-height:1.35}
+  .upsell span b{font-weight:800}
+  .upsell em{font-style:normal;color:#2fe04a}
+  .upsell i{font-style:normal;flex:0 0 22px;height:22px;background:#1877f2;color:#fff;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;animation:bob 1s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
   .troca{text-align:center;font-size:12px;color:var(--muted);margin-top:10px}
   .troca a{color:var(--navy);font-weight:600}
   .secure{text-align:center;font-size:11px;color:var(--muted);margin-top:12px}
@@ -432,9 +439,13 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
       <ul>
         <li><span class="ck y">✓</span><div><b>+107 Estratégias de Liderança</b><small>Material principal completo (sem bônus)</small></div></li>
         <li><span class="ck y">✓</span><div><b>Aplicação prática imediata</b><small>Conteúdo organizado para usar no dia a dia da gestão</small></div></li>
-        <li class="no"><span class="ck n">✗</span><div><b>+ 4 SUPER BÔNUS</b><small>Bônus exclusivos não inclusos nesse plano</small></div></li>
+        <li class="no"><span class="ck n">✗</span><div><b><s>+ 4 SUPER BÔNUS</s></b><small>Bônus exclusivos não inclusos neste plano</small></div></li>
       </ul>
-      <a class="btn" href="<?= $e($linkBasico) ?>" rel="nofollow">Quero o plano básico</a>
+      <a class="btn" href="<?= $e($linkBasico) ?>" rel="nofollow">Quero essa opção!</a>
+      <a class="upsell" href="#plano-completo">
+        <strong>Ainda dá tempo de levar a melhor opção!</strong>
+        <span><i>⬇</i><b>Leve mais e pague menos, 97% escolhem a nossa <em>SUPER OFERTA!</em></b><i>⬇</i></span>
+      </a>
       <?php if (!empty($cfg['mostrar_troca_regiao'])): ?>
       <p class="troca"><?= $regiao === 'BR'
         ? 'Mora fora do Brasil? <a href="?pais=int#planos">Pague com cartão internacional</a>'
@@ -443,7 +454,7 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
     </div>
 
     <!-- Plano Completo -->
-    <div class="plan full" style="text-align:left;margin-top:40px">
+    <div class="plan full" id="plano-completo" style="text-align:left;margin-top:40px;scroll-margin-top:60px">
       <span class="ribbon">⭐ Mais vendido · Melhor oferta</span>
       <h3>Plano Completo</h3>
       <img class="kit" src="img/kit-completo.webp" alt="Kit completo: 107 Estratégias + 4 bônus">
