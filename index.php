@@ -541,9 +541,9 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
   // depoimentos: slider com arrastar, setas, bolinhas e ampliação
   var dep=document.getElementById('dep'), dt=dep.querySelector('.dep-track'), dotsEl=dep.querySelector('.dep-dots'),
       cnt=dep.querySelector('.dep-count'), pv=dep.querySelector('.dep-arrow.prev'), nx=dep.querySelector('.dep-arrow.next'),
-      cards=[].slice.call(dt.querySelectorAll('.dep-card')), cur=0, auto, userTouched=false;
+      cards=[].slice.call(dt.querySelectorAll('.dep-card')), cur=0, auto, pausedUntil=0, visible=false, lbOpen=false;
   cards.forEach(function(c,j){ var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Depoimento '+(j+1));
-    b.onclick=function(){stopAuto();goDep(j)}; dotsEl.appendChild(b); });
+    b.onclick=function(){pause();goDep(j)}; dotsEl.appendChild(b); });
   function goDep(j){ j=Math.max(0,Math.min(cards.length-1,j)); var c=cards[j];
     dt.scrollTo({left:c.offsetLeft-(dt.clientWidth-c.offsetWidth)/2,behavior:'smooth'}); }
   function markDep(){ var mid=dt.scrollLeft+dt.clientWidth/2, best=0, bd=1e9;
@@ -552,12 +552,13 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
     [].forEach.call(dotsEl.children,function(d,j){d.classList.toggle('active',j===cur)});
     cnt.textContent=(cur+1)+' / '+cards.length; pv.disabled=cur===0; nx.disabled=cur===cards.length-1; }
   var raf; dt.addEventListener('scroll',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(markDep)},{passive:true});
-  pv.onclick=function(){stopAuto();goDep(cur-1)}; nx.onclick=function(){stopAuto();goDep(cur+1)};
-  function stopAuto(){userTouched=true;clearInterval(auto)}
-  ['touchstart','pointerdown','wheel'].forEach(function(ev){dt.addEventListener(ev,stopAuto,{passive:true})});
-  // avança sozinho só quando o slider aparece na tela, até a pessoa interagir
-  if('IntersectionObserver' in window){ new IntersectionObserver(function(es){ es.forEach(function(e){ clearInterval(auto);
-      if(e.isIntersecting && !userTouched) auto=setInterval(function(){goDep(cur===cards.length-1?0:cur+1)},4500); }); },{threshold:.5}).observe(dt); }
+  pv.onclick=function(){pause();goDep(cur-1)}; nx.onclick=function(){pause();goDep(cur+1)};
+  // passa sozinho sempre; pausa 6s quando a pessoa mexe, e enquanto o depoimento está ampliado
+  function pause(){ pausedUntil=Date.now()+6000; }
+  ['touchstart','pointerdown','wheel'].forEach(function(ev){dt.addEventListener(ev,pause,{passive:true})});
+  dep.addEventListener('mouseenter',function(){pausedUntil=Infinity}); dep.addEventListener('mouseleave',function(){pausedUntil=Date.now()+1500});
+  if('IntersectionObserver' in window){ new IntersectionObserver(function(es){visible=es[0].isIntersecting},{threshold:.3}).observe(dt); } else { visible=true; }
+  auto=setInterval(function(){ if(visible && !lbOpen && Date.now()>pausedUntil) goDep(cur===cards.length-1?0:cur+1); },3500);
   window.addEventListener('resize',function(){goDep(cur)});
   markDep();
 
@@ -565,8 +566,8 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
   var lb=document.getElementById('lightbox'), lbImg=lb.querySelector('img'), lbCnt=lb.querySelector('.lb-count'), li=0;
   function showLb(j){ li=(j+cards.length)%cards.length; var im=cards[li].querySelector('img'); lbImg.src=im.src; lbImg.alt=im.alt;
     lbCnt.textContent=(li+1)+' / '+cards.length; }
-  function closeLb(){ lb.classList.remove('open'); document.body.style.overflow=''; goDep(li); }
-  cards.forEach(function(c,j){ c.onclick=function(){ stopAuto(); showLb(j); lb.classList.add('open'); document.body.style.overflow='hidden'; }; });
+  function closeLb(){ lbOpen=false; pause(); lb.classList.remove('open'); document.body.style.overflow=''; goDep(li); }
+  cards.forEach(function(c,j){ c.onclick=function(){ lbOpen=true; showLb(j); lb.classList.add('open'); document.body.style.overflow='hidden'; }; });
   lb.querySelector('.lb-close').onclick=closeLb;
   lb.querySelector('.lb-prev').onclick=function(e){e.stopPropagation();showLb(li-1)};
   lb.querySelector('.lb-next').onclick=function(e){e.stopPropagation();showLb(li+1)};
