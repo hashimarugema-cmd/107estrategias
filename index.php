@@ -295,7 +295,7 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
         <img src="img/estrategia-5.webp" alt="Estratégia 61 — Descrever comportamento e impacto no feedback">
         <img src="img/estrategia-6.webp" alt="Estratégia 71 — Tratar tensões antes que virem conflito aberto">
         <img src="img/estrategia-7.webp" alt="Estratégia 81 — Decidir quando uma reunião é necessária">
-        <img src="img/estrategia-8.webp" alt="Estratégia 101 — Construir um plano pessoal de liderança">
+        <img src="img/estrategia-8.webp" alt="Estratégia 107 — Construir um plano pessoal de liderança">
       </div></div>
       <button class="car-btn prev" aria-label="Anterior">‹</button>
       <button class="car-btn next" aria-label="Próxima">›</button>
