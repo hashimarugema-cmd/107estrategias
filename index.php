@@ -40,6 +40,7 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{font-family:Inter,system-ui,sans-serif;color:var(--text);background:var(--cream);line-height:1.55;-webkit-font-smoothing:antialiased}
+  html,body{overflow-x:clip}
   img{max-width:100%;display:block}
   h1,h2,h3,.mont{font-family:Montserrat,sans-serif}
   .container{width:100%;max-width:760px;margin:0 auto;padding:0 20px}
@@ -60,7 +61,7 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
   .hero{padding:44px 0 56px;text-align:center}
   .hero h1{font-size:clamp(24px,4.6vw,38px);font-weight:900;line-height:1.15;text-transform:uppercase;max-width:640px;margin:0 auto}
   .pill{display:inline-block;background:var(--green);color:#fff;font-size:12px;font-weight:700;padding:6px 16px;border-radius:999px;margin-top:16px}
-  .hero-img{max-width:520px;margin:28px auto 22px}
+  .hero-img{width:100%;max-width:520px;margin:28px auto 22px}
   .hero p.lead{font-size:14px;color:#444;max-width:540px;margin:0 auto}
   .hero p.lead b{color:var(--text)}
   .btn{display:inline-block;background:var(--green);color:#fff;font-family:Montserrat,sans-serif;font-weight:800;font-size:14px;text-transform:uppercase;text-decoration:none;padding:16px 34px;border-radius:8px;box-shadow:0 6px 0 var(--green-dark),0 10px 24px rgba(47,179,68,.35);transition:transform .15s;line-height:1.4;border:0;cursor:pointer}
@@ -128,14 +129,39 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
   .testi{overflow:hidden}
   .badge-wa{display:inline-block;background:var(--green-soft);color:var(--green-dark);font-size:11px;font-weight:700;padding:5px 14px;border-radius:999px;text-transform:uppercase}
   .testi h2{font-size:clamp(21px,3.6vw,28px);font-weight:900;text-transform:uppercase;line-height:1.2;margin-top:14px}
-  .marquee{margin-top:26px;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-  .marquee-track{display:flex;gap:14px;width:max-content;animation:scroll 55s linear infinite}
-  .marquee:hover .marquee-track{animation-play-state:paused}
-  .marquee-track img{width:230px;height:auto;border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.18);cursor:zoom-in}
-  @keyframes scroll{to{transform:translateX(-50%)}}
-  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+  /* slider de depoimentos */
+  .dep{position:relative;max-width:1000px;margin:26px auto 0}
+  .dep-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;padding:6px calc(50% - 130px) 18px;scrollbar-width:none}
+  .dep-track::-webkit-scrollbar{display:none}
+  .dep-card{flex:0 0 260px;scroll-snap-align:center;position:relative;border:0;padding:0;background:none;cursor:zoom-in;transition:transform .3s,opacity .3s;opacity:.55;transform:scale(.92)}
+  .dep-card.is-active{opacity:1;transform:scale(1)}
+  .dep-card img{width:100%;height:auto;aspect-ratio:720/1628;object-fit:cover;border-radius:18px;box-shadow:0 10px 26px rgba(0,0,0,.22)}
+  .dep-card .zoom{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:600;padding:5px 10px;border-radius:999px}
+  .dep-arrow{position:absolute;top:calc(50% - 30px);transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:var(--green);color:#fff;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:3;display:flex;align-items:center;justify-content:center}
+  .dep-arrow:disabled{opacity:.35;cursor:default}
+  .dep-arrow.prev{left:calc(50% - 200px)}.dep-arrow.next{right:calc(50% - 200px)}
+  .dep-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px}
+  .dep-dots{display:flex;gap:7px}
+  .dep-dots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:#cfcfcf;cursor:pointer;transition:all .25s}
+  .dep-dots button.active{background:var(--green);width:24px;border-radius:6px}
+  .dep-count{font-size:12px;color:var(--muted);font-weight:600;min-width:38px}
+  .swipe-hint{display:none;font-size:13px;color:var(--green-dark);font-weight:600;margin-top:12px}
+  .swipe-hint span{display:inline-block;animation:swipe 1.6s ease-in-out infinite}
+  @keyframes swipe{0%,100%{transform:translateX(0)}50%{transform:translateX(-12px)}}
+  @media(max-width:640px){
+    .dep-track{padding:6px calc(50% - 33vw) 18px;gap:12px}
+    .dep-card{flex-basis:66vw}
+    .dep-arrow{width:40px;height:40px;font-size:20px}
+    .dep-arrow.prev{left:4px}.dep-arrow.next{right:4px}
+    .swipe-hint{display:block}
+  }
+  /* lightbox */
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:100;padding:16px;touch-action:pan-y}
   .lightbox.open{display:flex}
-  .lightbox img{max-height:92vh;width:auto;border-radius:12px}
+  .lightbox img{max-height:88vh;max-width:100%;width:auto;border-radius:14px}
+  .lb-btn{position:absolute;border:0;background:rgba(255,255,255,.15);color:#fff;width:46px;height:46px;border-radius:50%;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .lb-close{top:14px;right:14px}.lb-prev{left:10px;top:50%;transform:translateY(-50%)}.lb-next{right:10px;top:50%;transform:translateY(-50%)}
+  .lb-count{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#ddd;font-size:13px}
 
   /* ===== Bônus ===== */
   .bonus-head{background:var(--red);color:#fff;text-align:center;padding:30px 20px}
@@ -150,7 +176,7 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
   .bcard{background:#fff;border-radius:10px;padding:18px 14px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center}
   .bcard .bn{background:var(--navy);color:#fff;font-size:10px;font-weight:800;padding:4px 12px;border-radius:999px;text-transform:uppercase}
   .bcard h3{font-size:14px;font-weight:900;margin:12px 0 10px;line-height:1.3}
-  .bcard img{max-width:210px;margin:0 auto}
+  .bcard img{width:100%;max-width:210px;margin:0 auto}
   .bcard p{font-size:12px;color:var(--muted);margin:10px 0}
   .bcard .price{font-size:12px;margin-top:auto}
   .bcard .price s{color:var(--muted)}
@@ -183,11 +209,10 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
   .plan li small{color:var(--muted);font-size:12px}
   .plan li.no b{color:var(--red)}
   .plan .btn{display:block;text-align:center;margin-top:20px}
-  .plan .btn.gray{background:#8a93a3;box-shadow:0 6px 0 #6b7382}
   .plan.full{border:3px solid var(--gold);box-shadow:0 0 0 6px rgba(233,185,73,.18),0 20px 50px rgba(0,0,0,.35)}
   .plan.full .ribbon{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--navy);font-family:Montserrat,sans-serif;font-weight:900;font-size:11px;padding:6px 16px;border-radius:999px;white-space:nowrap;text-transform:uppercase}
   .plan.full .val{color:var(--green-dark);font-size:46px}
-  .plan.full .kit{margin:6px auto 14px;max-width:300px}
+  .plan.full .kit{margin:6px auto 14px;width:100%;max-width:300px}
   .troca{text-align:center;font-size:12px;color:var(--muted);margin-top:10px}
   .troca a{color:var(--navy);font-weight:600}
   .secure{text-align:center;font-size:11px;color:var(--muted);margin-top:12px}
@@ -211,6 +236,30 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
 
   footer{background:var(--navy);color:#9aa6b8;text-align:center;font-size:12px;padding:30px 20px}
   footer p+p{margin-top:6px}
+
+  /* ===== Ajustes para celular ===== */
+  @media(max-width:640px){
+    section{padding:44px 0}
+    .container{padding:0 16px}
+    .topbar{font-size:11px;padding:8px 10px}
+    .hero{padding:30px 0 44px}
+    .hero h1{font-size:23px}
+    .hero-img{margin:20px auto 16px}
+    .hero p.lead,.sub{font-size:14px}
+    .btn{display:block;width:100%;padding:16px 18px;font-size:15px}
+    .hero .btn{margin-top:22px}
+    .card{padding:16px}
+    .author-box{padding:16px;gap:16px}
+    .bonus-head{padding:26px 16px}
+    .bcard img{max-width:240px}
+    .plan{padding:24px 16px}
+    .plan .val{font-size:36px}
+    .plan.full .val{font-size:42px}
+    .countdown div{min-width:68px}
+    .guarantee .box{padding:22px 16px}
+    .faq summary{font-size:14px;padding:15px 40px 15px 14px}
+    .faq details p{padding:0 14px 14px}
+  }
 </style>
 </head>
 <body data-regiao="<?= $e($regiao) ?>">
@@ -319,20 +368,30 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
     <h2>Gestores já estão<br><span class="hl-orange">transformando suas equipes</span></h2>
     <p class="sub">Resultados reais de quem aplica as estratégias na prática</p>
   </div>
-  <div class="marquee">
-    <div class="marquee-track" id="marquee">
-      <img src="img/depo-carla.webp" alt="Depoimento Carla, gestora">
-      <img src="img/depo-rafael.webp" alt="Depoimento Rafael, gerente">
-      <img src="img/depo-juliana.webp" alt="Depoimento Juliana, supervisora">
-      <img src="img/depo-marcos.webp" alt="Depoimento Marcos, gestor">
-      <img src="img/depo-patricia.webp" alt="Depoimento Patrícia, coordenadora">
-      <img src="img/depo-lucas.webp" alt="Depoimento Lucas, líder iniciante">
-      <img src="img/depo-marina.webp" alt="Depoimento Marina, gestora">
+  <div class="dep" id="dep">
+    <button class="dep-arrow prev" type="button" aria-label="Depoimento anterior">‹</button>
+    <div class="dep-track">
+      <button class="dep-card" type="button" aria-label="Ampliar depoimento de Carla, gestora"><img src="img/depo-carla.webp" alt="Depoimento de Carla, gestora no WhatsApp"><span class="zoom">🔍 Ampliar</span></button>
+      <button class="dep-card" type="button" aria-label="Ampliar depoimento de Juliana, supervisora"><img src="img/depo-juliana.webp" alt="Depoimento de Juliana, supervisora no WhatsApp"><span class="zoom">🔍 Ampliar</span></button>
+      <button class="dep-card" type="button" aria-label="Ampliar depoimento de Lucas, líder iniciante"><img src="img/depo-lucas.webp" alt="Depoimento de Lucas, líder iniciante no WhatsApp" loading="lazy"><span class="zoom">🔍 Ampliar</span></button>
+      <button class="dep-card" type="button" aria-label="Ampliar depoimento de Marcos, gestor"><img src="img/depo-marcos.webp" alt="Depoimento de Marcos, gestor no WhatsApp" loading="lazy"><span class="zoom">🔍 Ampliar</span></button>
+      <button class="dep-card" type="button" aria-label="Ampliar depoimento de Marina, gestora"><img src="img/depo-marina.webp" alt="Depoimento de Marina, gestora no WhatsApp" loading="lazy"><span class="zoom">🔍 Ampliar</span></button>
+      <button class="dep-card" type="button" aria-label="Ampliar depoimento de Patrícia, coordenadora"><img src="img/depo-patricia.webp" alt="Depoimento de Patrícia, coordenadora no WhatsApp" loading="lazy"><span class="zoom">🔍 Ampliar</span></button>
+      <button class="dep-card" type="button" aria-label="Ampliar depoimento de Rafael, gerente"><img src="img/depo-rafael.webp" alt="Depoimento de Rafael, gerente no WhatsApp" loading="lazy"><span class="zoom">🔍 Ampliar</span></button>
     </div>
+    <button class="dep-arrow next" type="button" aria-label="Próximo depoimento">›</button>
+    <div class="dep-nav"><div class="dep-dots"></div><span class="dep-count">1 / 7</span></div>
+    <p class="swipe-hint center"><span>👈</span> Arraste para o lado para ver mais</p>
   </div>
-  <p class="hint center" style="margin-top:16px">Veja o que gestores estão dizendo sobre o material</p>
+  <p class="hint center" style="margin-top:10px">Toque em um depoimento para ampliar</p>
 </section>
-<div class="lightbox" id="lightbox"><img alt=""></div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Depoimento ampliado">
+  <img alt="">
+  <button class="lb-btn lb-close" type="button" aria-label="Fechar">✕</button>
+  <button class="lb-btn lb-prev" type="button" aria-label="Anterior">‹</button>
+  <button class="lb-btn lb-next" type="button" aria-label="Próximo">›</button>
+  <div class="lb-count"></div>
+</div>
 
 <!-- ===== BÔNUS ===== -->
 <div class="bonus-head">
@@ -375,7 +434,7 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
         <li><span class="ck y">✓</span><div><b>Aplicação prática imediata</b><small>Conteúdo organizado para usar no dia a dia da gestão</small></div></li>
         <li class="no"><span class="ck n">✗</span><div><b>+ 4 SUPER BÔNUS</b><small>Bônus exclusivos não inclusos nesse plano</small></div></li>
       </ul>
-      <a class="btn gray" href="<?= $e($linkBasico) ?>" rel="nofollow">Quero o plano básico</a>
+      <a class="btn" href="<?= $e($linkBasico) ?>" rel="nofollow">Quero o plano básico</a>
       <?php if (!empty($cfg['mostrar_troca_regiao'])): ?>
       <p class="troca"><?= $regiao === 'BR'
         ? 'Mora fora do Brasil? <a href="?pais=int#planos">Pague com cartão internacional</a>'
@@ -479,15 +538,43 @@ $linkCompleto = lp_link_checkout($R['checkout_completo'], !empty($cfg['repassar_
   ba.addEventListener('pointermove',function(e){if(drag)setPos(e.clientX)});
   ba.addEventListener('pointerup',function(){drag=false});
 
-  // depoimentos: remove imagens que faltam, duplica para loop infinito, lightbox
-  var mq=document.getElementById('marquee');
-  window.addEventListener('load',function(){
-    [].slice.call(mq.children).forEach(function(img){ if(!img.naturalWidth) img.remove(); });
-    [].slice.call(mq.children).forEach(function(img){ var c=img.cloneNode(); c.removeAttribute('loading'); c.setAttribute('aria-hidden','true'); mq.appendChild(c); });
-  });
-  var lb=document.getElementById('lightbox');
-  mq.addEventListener('click',function(e){ if(e.target.tagName==='IMG'){ lb.querySelector('img').src=e.target.src; lb.classList.add('open'); } });
-  lb.onclick=function(){lb.classList.remove('open')};
+  // depoimentos: slider com arrastar, setas, bolinhas e ampliação
+  var dep=document.getElementById('dep'), dt=dep.querySelector('.dep-track'), dotsEl=dep.querySelector('.dep-dots'),
+      cnt=dep.querySelector('.dep-count'), pv=dep.querySelector('.dep-arrow.prev'), nx=dep.querySelector('.dep-arrow.next'),
+      cards=[].slice.call(dt.querySelectorAll('.dep-card')), cur=0, auto, userTouched=false;
+  cards.forEach(function(c,j){ var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Depoimento '+(j+1));
+    b.onclick=function(){stopAuto();goDep(j)}; dotsEl.appendChild(b); });
+  function goDep(j){ j=Math.max(0,Math.min(cards.length-1,j)); var c=cards[j];
+    dt.scrollTo({left:c.offsetLeft-(dt.clientWidth-c.offsetWidth)/2,behavior:'smooth'}); }
+  function markDep(){ var mid=dt.scrollLeft+dt.clientWidth/2, best=0, bd=1e9;
+    cards.forEach(function(c,j){ var d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid); if(d<bd){bd=d;best=j} });
+    cur=best; cards.forEach(function(c,j){c.classList.toggle('is-active',j===cur)});
+    [].forEach.call(dotsEl.children,function(d,j){d.classList.toggle('active',j===cur)});
+    cnt.textContent=(cur+1)+' / '+cards.length; pv.disabled=cur===0; nx.disabled=cur===cards.length-1; }
+  var raf; dt.addEventListener('scroll',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(markDep)},{passive:true});
+  pv.onclick=function(){stopAuto();goDep(cur-1)}; nx.onclick=function(){stopAuto();goDep(cur+1)};
+  function stopAuto(){userTouched=true;clearInterval(auto)}
+  ['touchstart','pointerdown','wheel'].forEach(function(ev){dt.addEventListener(ev,stopAuto,{passive:true})});
+  // avança sozinho só quando o slider aparece na tela, até a pessoa interagir
+  if('IntersectionObserver' in window){ new IntersectionObserver(function(es){ es.forEach(function(e){ clearInterval(auto);
+      if(e.isIntersecting && !userTouched) auto=setInterval(function(){goDep(cur===cards.length-1?0:cur+1)},4500); }); },{threshold:.5}).observe(dt); }
+  window.addEventListener('resize',function(){goDep(cur)});
+  markDep();
+
+  // ampliar (lightbox) com setas, arrastar e teclado
+  var lb=document.getElementById('lightbox'), lbImg=lb.querySelector('img'), lbCnt=lb.querySelector('.lb-count'), li=0;
+  function showLb(j){ li=(j+cards.length)%cards.length; var im=cards[li].querySelector('img'); lbImg.src=im.src; lbImg.alt=im.alt;
+    lbCnt.textContent=(li+1)+' / '+cards.length; }
+  function closeLb(){ lb.classList.remove('open'); document.body.style.overflow=''; goDep(li); }
+  cards.forEach(function(c,j){ c.onclick=function(){ stopAuto(); showLb(j); lb.classList.add('open'); document.body.style.overflow='hidden'; }; });
+  lb.querySelector('.lb-close').onclick=closeLb;
+  lb.querySelector('.lb-prev').onclick=function(e){e.stopPropagation();showLb(li-1)};
+  lb.querySelector('.lb-next').onclick=function(e){e.stopPropagation();showLb(li+1)};
+  lb.addEventListener('click',function(e){ if(e.target===lb) closeLb(); });
+  document.addEventListener('keydown',function(e){ if(!lb.classList.contains('open'))return;
+    if(e.key==='Escape')closeLb(); if(e.key==='ArrowLeft')showLb(li-1); if(e.key==='ArrowRight')showLb(li+1); });
+  var lx=null; lb.addEventListener('touchstart',function(e){lx=e.touches[0].clientX},{passive:true});
+  lb.addEventListener('touchend',function(e){ if(lx===null)return; var dx=e.changedTouches[0].clientX-lx; if(Math.abs(dx)>40) showLb(li+(dx<0?1:-1)); lx=null; });
 })();
 </script>
 </body>
